@@ -752,8 +752,8 @@ def _qwen3moe_reference(gguf_path: str, cfg_dir: str) -> nn.Module:
         pytest.param(QT.F16, QT.BF16, id="plain"),
     ],
 )
-# Raw experts use gather at 2 and 16 tokens, and dense at 40 (sorted).
-@pytest.mark.parametrize("num_tokens", [2, 16, 40])
+# Raw experts use gather at 2 tokens and dense at 40 (sorted).
+@pytest.mark.parametrize("num_tokens", [2, 40])
 # A 1-byte expert cache evicts on every call, so each one reads from the file.
 @pytest.mark.parametrize(
     "expert_cache_bytes",

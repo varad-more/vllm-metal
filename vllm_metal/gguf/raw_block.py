@@ -390,7 +390,7 @@ _DEQUANT_KERNELS: dict[GGMLQuantizationType, Any] = {
         input_names=["blocks", "n"],
         output_names=["out"],
         source=source,
-        header=_KERNEL_HEADERS.get(qtype, ""),
+        header=_KERNEL_HEADERS[qtype],
     )
     for qtype, source in _DEQUANT_SOURCES.items()
 }
@@ -400,7 +400,7 @@ _QMV_KERNELS: dict[GGMLQuantizationType, Any] = {
         input_names=["blocks", "x", "dims"],
         output_names=["y"],
         source=_QMV_PROLOGUE + body + _QMV_EPILOGUE,
-        header=_KERNEL_HEADERS.get(qtype, ""),
+        header=_KERNEL_HEADERS[qtype],
     )
     for qtype, body in _QMV_BODIES.items()
 }
@@ -446,7 +446,7 @@ _GATHER_QMV_KERNELS: dict[GGMLQuantizationType, Any] = {
         input_names=["blocks", "xs", "idx", "dims"],
         output_names=["y"],
         source=_GATHER_QMV_PROLOGUE + body + _GATHER_QMV_EPILOGUE,
-        header=_KERNEL_HEADERS.get(qtype, ""),
+        header=_KERNEL_HEADERS[qtype],
     )
     for qtype, body in _QMV_BODIES.items()
 }
