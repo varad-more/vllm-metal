@@ -202,10 +202,11 @@ std::tuple<array, array> reshape_and_cache_primitive_fn(
     const array& slot_mapping);
 std::tuple<array, array> gdn_conv1d_update_primitive_fn(
     const array& x, const array& pool, const array& weight, const array& slots);
-std::tuple<array, array> gdn_recurrent_decode_update_primitive_fn(
+std::tuple<array, array> recurrent_scan_primitive_fn(
     const array& q, const array& k, const array& v, const array& g,
-    const array& beta, const array& pool, const array& slots,
-    int threadgroup_dv);
+    const array& beta, const array& pool, const array& cu_seqlens,
+    const array& slots, bool read_back, const std::optional<array>& skip,
+    bool in_place);
 array gdn_state_scatter_primitive_fn(
     const array& pool, const array& src, const array& dst_ids,
     bool zero = false, bool paged = false);
@@ -235,6 +236,15 @@ array mla_paged_attention_primitive_fn(
     const array& q_nope, const array& q_pe, const array& latent_cache,
     const array& block_tables, const MlaDecodePlan& plan,
     float scale, bool head_major_out);
+
+// First row, pending row count, grammar fallback, unique stop IDs.
+using StopSpan = std::tuple<int, int, bool, std::vector<int>>;
+struct StopTokenMask {
+  array spans, ids;
+  int width, required_rows, max_id;
+  array apply(const array& logits) const;
+};
+StopTokenMask make_stop_token_mask(const std::vector<StopSpan>& spans);
 
 array gumbel_sample_primitive_fn(
     const array& logits, const array& seeds, const array& positions,
